@@ -9,7 +9,7 @@ d = wavelength / 2
 f_s = 1e6 # Sample rate
 f_d = 1e3 # LO offset
 N = 1000
-Nr = 10
+Nr = 9
 
 aoa_degrees = np.random.randint(-90, 90)
 aoa_rad = aoa_degrees / 180 * np.pi
@@ -47,7 +47,7 @@ plt.show()
 # Add noise
 def add_noise():
     noise = np.random.randn(Nr, N) + 1j * np.random.randn(Nr, N)
-    snr_log_to_abs = 10 ** (-snr / 10)
+    snr_log_to_abs = 10 ** (-snr / 20) / np.sqrt(2)
     scaled_noise = snr_log_to_abs * noise
     Xn = X + scaled_noise
     return Xn
