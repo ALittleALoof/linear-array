@@ -2,30 +2,30 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 ## Define constants
-c = 3e8
-f = 2.4e9
+c = 3e8 # Speed of light (m/s)
+f = 2.4e9 # LO frequency (Hz)
 wavelength = c / f
-d = wavelength / 2
-f_s = 1e6 # Sample rate
-f_d = 1e3 # LO offset
-N = 1000
-Nr = 9
-
-aoa_degrees = np.random.randint(-90, 90)
-aoa_rad = aoa_degrees / 180 * np.pi
+d = wavelength / 2 # Ideal element spacing is wavelength / 2
+f_s = 1e6 # Sample rate (Hz)
+f_d = 1e3 # LO offset (Hz)
+N = 1000 # I/O samples
+Nr = 2000 # Elements in array
+Ns = 3601 # Beamforming points
 snr = 10
+show_leadup_plots = False
+
+## Pick a random direction for the user
+aoa_degrees = np.random.rand() * 180 - 90
+aoa_rad = aoa_degrees / 180 * np.pi
 
 ## Set up incident signals
 
 # Make base tone
-def tone_generator():
-    tx = np.exp(2j * np.pi * f_d / f_s * np.arange(N))
-    return tx
+tx = np.exp(2j * np.pi * f_d / f_s * np.arange(N))
 
-tx = tone_generator()
-
-plt.plot(np.asarray(tx))
-plt.show()
+if show_leadup_plots:
+    plt.plot(np.asarray(tx))
+    plt.show()
 
 # Steering vector
 def steering(angle=aoa_rad):
@@ -40,9 +40,10 @@ tx = tx.reshape(1, -1)
 
 X = s @ tx
 
-for i in range(Nr):
-    plt.plot(np.asarray(X[i,:]).squeeze())
-plt.show()
+if show_leadup_plots:
+    for i in range(Nr):
+        plt.plot(np.asarray(X[i,:]).squeeze())
+    plt.show()
 
 # Add noise
 def add_noise():
@@ -54,12 +55,13 @@ def add_noise():
 
 Xn = add_noise()
 
-for i in range(Nr):
-    plt.plot(np.asarray(Xn[i,:]).squeeze())
-plt.show()
+if show_leadup_plots:
+    for i in range(Nr):
+        plt.plot(np.asarray(Xn[i,:]).squeeze())
+    plt.show()
 
 ## Beamform to find max
-theta_scan = np.linspace(-90, 90, 3601)
+theta_scan = np.linspace(-90, 90, Ns)
 results = []
 for i in theta_scan:
     i_rad = i / 180 * np.pi

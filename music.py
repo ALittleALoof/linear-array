@@ -7,7 +7,7 @@ f = 2.4e9
 fs = 1e6
 fd = 1e4
 N = 2000
-Ne = 4
+Ne = 20
 snr = 10
 Ns = 3
 
